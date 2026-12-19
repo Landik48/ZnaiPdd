@@ -1,0 +1,14 @@
+.git
+.idea
+.env*
+.venv/
+venv/
+**/node_modules/
+**/dist/
+backend/media/
+backend/staticfiles/
+backend/.venv/
+**/*.sqlite3*
+**/.env*
+**/__pycache__/
+**/*.pyc

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/pdd-teacher.css' %}">
+<div class="teacher-container">
+    <h2>Отчёты об уроках ПДД</h2>
+    <p><a href="/safe-route/">Открыть «Безопасный маршрут»</a> · <a href="{% url 'download_training' %}">Скачать материалы для урока</a></p>
+    {% if form %}
+        <div class="form-section">
+            <h3>Новый отчёт</h3>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary">Сохранить отчёт</button>
+            </form>
+        </div>
+        <section class="reports-section">
+            <h3>Мои отчёты</h3>
+            {% if reports %}
+                <table class="reports-table">
+                    <thead><tr><th>Дата урока</th><th>Место проведения</th><th>Участники</th><th>Задание</th><th>Завершили</th></tr></thead>
+                    <tbody>
+                    {% for report in reports %}
+                        <tr>
+                            <td>{{ report.lesson_date|date:"d.m.Y" }}</td>
+                            <td>{% if report.organization %}{{ report.organization }}{% if report.location %}, {% endif %}{% endif %}{{ report.location }}</td>
+                            <td>{{ report.participants_count }}</td>
+                            <td>{% if report.route_level %}<a href="/safe-route/?level={{ report.route_level }}">{{ report.get_route_level_display }}</a>{% elif report.practice %}{{ report.practice }}{% else %}—{% endif %}</td>
+                            <td>{{ report.completed_count|default_if_none:"—" }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>У вас пока нет отчётов.</p>
+            {% endif %}
+        </section>
+    {% else %}
+        <p>Право на отчёты выдаёт администратор после проверки учётной записи педагога.</p>
+    {% endif %}
+</div>
+{% endblock %}

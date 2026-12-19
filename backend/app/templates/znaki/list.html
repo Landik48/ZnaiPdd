@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Справочник знаков ПДД{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/signs.css' %}">
+<div class="signs-list">
+    <h1>Справочник знаков ПДД</h1>
+    <form method="get">
+        <label for="sign-query">Номер или название знака</label>
+        <input id="sign-query" name="q" value="{{ query }}" maxlength="120">
+        {% if current_category %}<input type="hidden" name="category" value="{{ current_category }}">{% endif %}
+        <button type="submit">Найти</button>
+    </form>
+    <div class="filters">
+        <a href="?q={{ query|urlencode }}" class="{% if not current_category %}active{% endif %}">Все</a>
+        {% for value, label in categories %}
+            <a href="?category={{ value }}&amp;q={{ query|urlencode }}" class="{% if current_category == value %}active{% endif %}">{{ label }}</a>
+        {% endfor %}
+    </div>
+
+    <div class="signs-grid">
+        {% for sign in signs %}
+            <div class="sign-card">
+                <a href="{% url 'sign_detail' sign.slug %}">
+                    {% if sign.image_url %}
+                        <div class="sign-card-image"><img src="{{ sign.image_url }}" alt="{{ sign.name }}"></div>
+                    {% endif %}
+                    <h3>{{ sign.number }} · {{ sign.name }}</h3>
+                </a>
+                <p>{{ sign.get_category_display }}</p>
+                {% if sign.id in unlocked_ids %}<span class="badge-unlocked">Изучен</span>{% endif %}
+            </div>
+        {% empty %}
+            <p>По этим условиям знаки не найдены.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

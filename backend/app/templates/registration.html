@@ -1,0 +1,29 @@
+{% extends 'base-reg-log.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/registration.css' %}">
+<form method="post" class="auth-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+        {% if field.name != 'consent' %}
+            <div class="form-group">
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endif %}
+    {% endfor %}
+    <div class="form-group">
+        <label for="{{ form.consent.id_for_label }}">
+            {{ form.consent }}
+            Я даю согласие на
+            <a href="{% url 'privacy_policy' %}" target="_blank" rel="noopener">обработку персональных данных</a>
+        </label>
+        {{ form.consent.errors }}
+    </div>
+    <button type="submit" class="btn-submit">Зарегистрироваться</button>
+</form>
+<div class="auth-login-link">Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></div>
+{% endblock %}

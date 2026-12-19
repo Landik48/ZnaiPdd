@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ sign.number }} · {{ sign.name }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/signs.css' %}">
+<div class="sign-detail">
+    <a href="{% url 'signs_list' %}">← К справочнику</a>
+    <h1>{{ sign.name }}</h1>
+    <p>{{ sign.number }} · {{ sign.get_category_display }}</p>
+    {% if sign.image_url %}
+        <div class="sign-image"><img src="{{ sign.image_url }}" alt="{{ sign.name }}"></div>
+    {% endif %}
+    <div class="sign-info">
+        <h2>Что означает знак</h2>
+        <p>{{ sign.full_description|default:sign.short_description }}</p>
+        {% if sign.fun_fact %}
+            <h2>Интересный факт</h2>
+            <p>{{ sign.fun_fact }}</p>
+        {% endif %}
+        <p><a href="{{ sign.source_url }}" target="_blank" rel="noreferrer">Открыть источник в ПДД ↗</a></p>
+        {% if sign.image_credit %}<p>Изображение: {{ sign.image_credit }}</p>{% endif %}
+    </div>
+    {% if learned %}
+        <p class="badge-unlocked">Изучен</p>
+    {% elif sign.has_test %}
+        <a href="{% url 'sign_test' sign.slug %}" class="btn-primary">{% if user.is_authenticated %}Пройти мини-тест{% else %}Войти для мини-теста{% endif %}</a>
+    {% endif %}
+</div>
+{% endblock %}
